@@ -1,5 +1,5 @@
-import eventlet
-eventlet.monkey_patch() # این خط باید حتماً بالاترین خط کد باشد
+from gevent import monkey
+monkey.patch_all() # این دو خط باید حتماً بالاترین خطوط کد باشند
 
 import os
 from flask import Flask, render_template_string
@@ -8,8 +8,8 @@ from flask_socketio import SocketIO, send
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'railway_secret_key'
 
-# فعال‌سازی WebSocket واقعی با استفاده از eventlet
-socketio = SocketIO(app, async_mode='eventlet', cors_allowed_origins="*")
+# فعال‌سازی WebSocket واقعی با استفاده از gevent
+socketio = SocketIO(app, async_mode='gevent', cors_allowed_origins="*")
 
 HTML_PAGE = """
 <!DOCTYPE html>
@@ -24,17 +24,16 @@ HTML_PAGE = """
     </style>
 </head>
 <body>
-    <h2>تست ارتباط زنده (WebSocket واقعی)</h2>
+    <h2>تست ارتباط زنده (WebSocket واقعی با Gevent)</h2>
     <p>وضعیت اتصال: <span id="status">در حال اتصال...</span></p>
     <input type="text" id="msg" placeholder="پیام خود را بنویسید...">
     <button onclick="sendMsg()">ارسال</button>
     <ul id="messages"></ul>
 
     <script>
-        var socket = io(); // در اینجا دیگر نیازی به محدود کردن به polling نیست
+        var socket = io();
 
         socket.on('connect', function() {
-            // نمایش نوع پروتکل متصل شده (باید websocket باشد)
             var transport = socket.io.engine.transport.name;
             document.getElementById('status').innerText = "متصل شد! (پروتکل: " + transport + ")";
             document.getElementById('status').style.color = "green";
@@ -67,5 +66,5 @@ def handle_message(msg):
     send("کاربر: " + msg, broadcast=True)
 
 if __name__ == '__main__':
-    port = int(os.environ.get("PORT", 5000))
+    port = int(os.environ.get("PORT", 8080))
     socketio.run(app, host='0.0.0.0', port=port)
