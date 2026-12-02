@@ -17,7 +17,7 @@ HTML_PAGE = """
 <head>
     <meta charset="UTF-8">
     <title>تست WebSocket واقعی در Railway</title>
-    <script src="https://socket.io"></script>
+    <script src="/static/socket.io.min.js"></script>
     <style>
         body { font-family: Tahoma, sans-serif; padding: 20px; }
         #status { font-weight: bold; color: orange; }
