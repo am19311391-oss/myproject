@@ -2,14 +2,22 @@ from gevent import monkey
 monkey.patch_all()
 
 import os
-from flask import Flask, render_template_string
+import urllib.request
+from flask import Flask, render_template_string, Response
 from flask_socketio import SocketIO, send
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'railway_secret_key'
 
-# اضافه کردن logger و engineio_logger برای دیدن جزئیات اتصال در لاگ‌های Railway
 socketio = SocketIO(app, async_mode='gevent', cors_allowed_origins="*")
+
+# دانلود خودکار فایل سالم Socket.IO توسط خود سرور پایتون
+SOCKET_JS_URL = "https://cloudflare.com"
+SOCKET_JS_CODE = urllib.request.urlopen(SOCKET_JS_URL).read().decode('utf-8')
+
+@app.route('/sio-client.js')
+def serve_sio_js():
+    return Response(SOCKET_JS_CODE, mimetype='application/javascript')
 
 HTML_PAGE = """
 <!DOCTYPE html>
@@ -17,21 +25,20 @@ HTML_PAGE = """
 <head>
     <meta charset="UTF-8">
     <title>تست WebSocket واقعی در Railway</title>
-    <script src="/static/socket.io.min.js"></script>
+    <script src="/sio-client.js"></script>
     <style>
         body { font-family: Tahoma, sans-serif; padding: 20px; }
         #status { font-weight: bold; color: orange; }
     </style>
 </head>
 <body>
-    <h2>تست ارتباط زنده (WebSocket واقعی با Gevent)</h2>
+    <h2>تست ارتباط زنده (WebSocket واقعی)</h2>
     <p>وضعیت اتصال: <span id="status">در حال اتصال...</span></p>
     <input type="text" id="msg" placeholder="پیام خود را بنویسید...">
     <button onclick="sendMsg()">ارسال</button>
     <ul id="messages"></ul>
 
     <script>
-        // اتصال مستقیم با وب‌سوکت و ردیابی خطاها
         var socket = io({
             transports: ['websocket', 'polling']
         });
